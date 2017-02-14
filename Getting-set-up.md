@@ -18,3 +18,4 @@
 5. **Set up Windows IoT on Pi.** Follow the <a href="https://developer.microsoft.com/en-us/windows/iot/Docs/GetStarted/rpi2/sdcard/stable/getstartedstep1">tutorial</a>, it'll make your life easier.
 6. **Insert microSD into Pi and test.** You should see a lovely home screen with a picture of a Raspberry Pi.
 7. **Download or clone the project and open it in Visual Studio.**
+8. **Deploy the project to the Pi using the appropriate button in Visual Studio.**
