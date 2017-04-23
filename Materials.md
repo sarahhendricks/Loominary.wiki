@@ -17,6 +17,7 @@
  - For testing / development:
     - 2 Ethernet cables OR Wifi dongles
     - keyboard & mouse
+ - Custom case. Ours was from <a href="http://www.ikea.com/us/en/catalog/products/90267995/">IKEA</a>.
 
 **Software**
  - Windows 10
