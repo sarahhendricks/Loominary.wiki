@@ -1,0 +1,98 @@
+= Setting up the environment
+
+Loominary is written with the Twine creation engine. Twine is very user-friendly to non-coders.
+
+To begin, you'll need to download the Twine software here: https://twinery.org/ (currently in the upper-right corner). 
+
+Once Twine is downloaded and installed, open it up. You should be brought to a homescreen where you can create and download stories. Go to our index.html:
+ https://github.com/sarahhendricks/Loominary/blob/master/NodeJsServer/TestServerWithExpress/public/index.html file and either download it or save it into a new file. Choose the "Import from file" option in Twine and select the saved file. This should open up the story in Twine (it may take a moment -- the file is rather large). You will then be able to enter the story and see the individual scenes and how they connect.
+
+**IMPORTANT:**
+
+1. **Due to some code for the game, you will not be able to play the Twine story in the Twine engine. In order to play it, you must "Publish to File" the story to a new file and open that file in a web browser.**
+
+2. **There is one section of code (for the hardware) that you must comment out in order to play the story in the web browser.**
+  To comment out this section, go to the story's JavaScript page ("Edit Story JavaScript"). Scroll down until you see "// Establishing connection to web server" and comment out everything until "//Animations for the fade in and out of an element". This text section should now be brown and your JavaScript should look like the below section:
+
+----
+// Establishing connection to web server
+/*
+var socket;
+$(function () {
+	socket = io.connect('http://127.0.0.1:1337');
+});
+*/
+
+/* Matching a tag sent from the server via socket to a color available. The color is encoded as the specific span styling that particular color uses. */
+/*
+story.state.calibrated = true;
+
+$(function () {
+	socket.on('choice', function (data) {
+		var message;
+		story.state.currentTag = data.tag;
+		
+		if(story.state.calibrated == true) {
+			//treat as regular click in story -- works!
+			var color = tagColors.get(data.tag);
+			message = { tagId: color};
+			$('span[id='+color+']').click();
+			socket.emit('response', message);
+		}
+		else {
+			//otherwise, we are inside calibration and want to treat this as *setting* a color. Actual setting happens inside the local frame.
+			message = { tagId: "color"};
+			$('span[id=\'color\']').click();
+			socket.emit('response', message);
+		}
+	});
+});
+*/
+----
+
+**REMEMBER TO UNCOMMENT THIS SECTION WHEN YOU PUT THE GAME ON THE HARDWARE!!!**
+
+= Adding colors
+You may wish to add your own colors to the options available in the game. This is a very simple task. Simply go to the story JavaScript ("Edit Story JavaScript") and add in your color in a similar fashion to the others. 
+
+Example:
+----
+tagColors.set('E2-00-40-84-39-04-02-41-15-90-74-11', "aquamarine"); //style="color:#8600b3; font-weight:bold;"
+----
+
+There are three parts to these color additions. First is the sequence of numbers and letters. These are hard-coded default values for the RFID tags on the loom's shuttles that are overwritten upon configuration, which is currently the first thing that happens when the game is started up -- thus, if you continue to leave the configuration sequence as the starting point of the game, these numbers don't matter except that they are unique.
+
+The second part is the name of the color that you want the text to be. This can be any name you want -- it will be how you signal in the game that the current RFID tag might match to this option.
+
+The third part is simply a comment (after the //). This is just a reminder for you, the programmer, what the styling of this color is supposed to be. You can leave this out if you choose -- the game won't care either way.
+
+= Adding color links to passages
+
+Now, it's time to create your story! Make sure the story mode is "Snowman" and add your Twine passages. When you want to provide a color choice, follow this structure:
+
+----
+[[<span id="your-color-name" style="whatever-hex-color-you-want; font-weight:bold;"> This is the text that will show in the story. </span> ->This is the title of the next passage]]
+
+Example:
+
+[[<span id="aquamarine" style="color:#0D36CF;font-weight:bold;">You nod, and you both turn to the clouds.</span> -> Begin quest]]
+----
+
+Whatever text is intended to be the "choice" should be surrounded first with an HTML `<span>` tag. This tag must contain an `id` that matches one of the color names in the story's JavaScript. This is also the point where you add any color styling to the text, plus making the font bold (this makes the colors easier to discern while playing).
+
+= Finishing
+When your story additions are complete, publish the story to a file and open it in your browser. The story should start up. You can click on the colored text to pass through each part of the story (they are technically still hyperlinks). Be sure to test your story thoroughly before putting it on the hardware!
+
+To put the story on the hardware, first **go back and uncomment the sections in the story's JavaScript!!!** The game will not work if you do not do this. Then, publish the story to a file named `index.html` -- the name **is** important.
+
+Now, we have to do a tad bit of code finagling. Open the **old** `index.html` from this project's repository in a text editor. Near the top you'll see this line of code:
+----
+...
+<script src="/socket.io/socket.io.js"></script>
+...
+----
+Copy this line. Open the **new** `index.html` (the one with your story changes) in the text editor -- you'll see that this line is missing. Paste it in the same location as the old one. Twine will remove this line when you publish a story, so **don't forget to add this line when you want to put the story on the hardware**.
+
+Finally, from your VisualStudio editor, deploy the project. Give the hardware 5-10 minutes on first bootup; the game can take a while to load after being deployed for the first time. You should see the calibration sequence (or your own story, if you moved the starting point) on the screen.
+
+= Happy weaving!
